@@ -121,7 +121,7 @@ export default function App() {
               {/* Status pill — desktop */}
               <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
                 <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" />
-                Llama 3.3 · LangGraph · RAG
+                gpt-oss-120b · LangGraph
               </div>
               {/* Dark mode toggle */}
               <button
@@ -239,7 +239,7 @@ export default function App() {
       {/* Footer */}
       <footer className="mt-16 border-t border-slate-100 dark:border-slate-800 py-6">
         <p className="text-center text-xs text-slate-400 dark:text-slate-500">
-          ClaimSense · LangGraph · ChromaDB · Groq · FastAPI · React
+          ClaimSense · LangGraph · Groq · FastAPI · React
         </p>
       </footer>
     </div>

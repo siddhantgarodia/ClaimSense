@@ -126,7 +126,7 @@ async def upload_policy(
     file: UploadFile = File(...),
     policy_type: str = Form(...),
 ):
-    """Upload a new policy PDF and ingest it into ChromaDB."""
+    """Upload a new policy PDF and load its text into the in-memory policy store."""
     policy_type = policy_type.strip().lower()
     if not policy_type.isalnum():
         raise HTTPException(status_code=400, detail="Policy type must be alphanumeric (e.g. 'motor', 'health').")

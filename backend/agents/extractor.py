@@ -1,5 +1,5 @@
 """
-Extraction agent: uses the LLM (Llama 3.3 70B on Groq) with structured output to parse claim PDF text
+Extraction agent: uses the LLM (gpt-oss-120b on Groq) with structured output to parse claim PDF text
 into a ClaimExtraction Pydantic model.
 
 Three-tier fallback:

@@ -18,10 +18,10 @@ FastAPI (port 8000)
         │
         ▼
   LangGraph Orchestrator
-  ├─ [1] Extractor     — Llama 3.3 70B on Groq + Pydantic structured output
+  ├─ [1] Extractor     — gpt-oss-120b on Groq + Pydantic structured output
   ├─ [2] Policy Validator — full policy text for the claim type + LLM check
   ├─ [3] Fraud Checker — Hardcoded rules + LLM semantic analysis
-  ├─ [4] Payout Estimator — Llama 3.3 70B on Groq
+  ├─ [4] Payout Estimator — gpt-oss-120b on Groq
   └─ [5] Router        — Pure logic, confidence-gated
 ```
 
@@ -40,7 +40,7 @@ FastAPI (port 8000)
 | Frontend | React 18, Vite 5, Tailwind CSS 3 |
 | Backend | FastAPI, Uvicorn |
 | Orchestration | LangGraph 0.2 |
-| LLM | Llama 3.3 70B (`llama-3.3-70b-versatile`) via Groq (free tier) |
+| LLM | `openai/gpt-oss-120b` via Groq (free tier); set `LLM_MODEL` to change it. Llama 3.3 70B until Groq retired it in Aug 2026 |
 | Policy store | In-memory text of the policy PDFs (pypdf), loaded at startup |
 | PDF parsing | pypdf |
 | Data validation | Pydantic v2 |

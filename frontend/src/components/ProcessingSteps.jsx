@@ -1,6 +1,6 @@
 const STEPS = [
   { key: 'extract',  label: 'Extract',     icon: '🔍', desc: 'Parsing claim document' },
-  { key: 'validate', label: 'Validate',    icon: '📋', desc: 'Checking policy coverage via RAG' },
+  { key: 'validate', label: 'Validate',    icon: '📋', desc: 'Checking the claim against the policy' },
   { key: 'fraud',    label: 'Fraud Check', icon: '🛡️', desc: 'Rules + LLM anomaly detection' },
   { key: 'estimate', label: 'Estimate',    icon: '💰', desc: 'Calculating payout range' },
   { key: 'route',    label: 'Route',       icon: '🚦', desc: 'Final decision' },

@@ -86,7 +86,7 @@ export default function PolicyManager() {
       <div>
         <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Policy Library</h2>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Manage the policy documents used for RAG-based coverage validation.
+          Manage the policy documents used for coverage validation.
         </p>
       </div>
 
@@ -162,7 +162,7 @@ export default function PolicyManager() {
               {uploading ? (
                 <>
                   <span className="inline-block w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-                  Ingesting policy into ChromaDB...
+                  Loading policy...
                 </>
               ) : (
                 <>📂 Choose PDF to upload</>
@@ -185,9 +185,8 @@ export default function PolicyManager() {
 
       <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-700 px-4 py-3">
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          <strong className="text-slate-600 dark:text-slate-300">How it works:</strong> Uploaded PDFs are split into 500-character chunks,
-          embedded using <code className="font-mono">all-MiniLM-L6-v2</code>, and stored in ChromaDB with metadata filtering.
-          During claim validation, the top-4 most relevant chunks are retrieved by semantic similarity.
+          <strong className="text-slate-600 dark:text-slate-300">How it works:</strong> Uploaded PDFs are read into memory as the policy text for their type.
+          During claim validation, the full policy text for the claim's type is given to the LLM.
         </p>
       </div>
     </div>

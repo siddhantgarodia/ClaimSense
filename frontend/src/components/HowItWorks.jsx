@@ -4,7 +4,7 @@ const PIPELINE = [
     icon: '🔍',
     name: 'Extract',
     model: 'LLM (Groq)',
-    desc: 'The claim PDF is parsed and passed to Llama 3.3 70B with structured output prompting. The model extracts claimant name, policy number, incident date, claim amount, type, and damage items into a typed Pydantic schema.',
+    desc: 'The claim PDF is parsed and passed to gpt-oss-120b (via Groq) with structured output prompting. The model extracts claimant name, policy number, incident date, claim amount, type, and damage items into a typed Pydantic schema.',
     output: 'ClaimExtraction',
     color: 'blue',
   },
@@ -12,8 +12,8 @@ const PIPELINE = [
     step: 2,
     icon: '📋',
     name: 'Validate',
-    model: 'RAG + LLM',
-    desc: 'The claim type is used to filter ChromaDB for matching policy chunks. The top-4 most semantically similar policy excerpts are injected into a prompt that asks the LLM to determine coverage applicability, policy status, maximum coverage, and any triggered exclusions.',
+    model: 'Policy text + LLM',
+    desc: 'The claim type selects the matching policy, and its full text is placed in a prompt that asks the LLM to determine coverage applicability, policy status, maximum coverage, and any triggered exclusions. The sample policies are about 350 words each, so the whole policy fits in the prompt.',
     output: 'PolicyValidation',
     color: 'purple',
   },
@@ -47,10 +47,9 @@ const PIPELINE = [
 ]
 
 const TECH = [
-  { icon: '🧠', name: 'Llama 3.3 70B', via: 'via Groq API', desc: 'Extraction, validation, fraud scoring, payout estimation' },
+  { icon: '🧠', name: 'gpt-oss-120b', via: 'via Groq API', desc: 'Extraction, validation, fraud scoring, payout estimation' },
   { icon: '🔗', name: 'LangGraph', via: 'StateGraph', desc: 'Orchestrates the 5-agent pipeline with conditional edges and shared state' },
-  { icon: '📦', name: 'ChromaDB', via: 'Persistent store', desc: 'Stores policy document chunks with metadata for filtered retrieval' },
-  { icon: '🤗', name: 'all-MiniLM-L6-v2', via: 'HuggingFace', desc: 'Generates sentence embeddings for semantic similarity search' },
+  { icon: '📄', name: 'pypdf', via: 'Policy store', desc: 'Reads policy PDFs into memory at startup, one text per policy type' },
   { icon: '⚡', name: 'FastAPI', via: 'Python backend', desc: 'Async HTTP server with thread executor for sync LangGraph pipeline' },
   { icon: '⚛️', name: 'React + Vite', via: 'Frontend', desc: 'Single-page app with Tailwind CSS and dark mode support' },
 ]
@@ -71,7 +70,7 @@ export default function HowItWorks() {
         <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">How ClaimSense Works</h2>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
           ClaimSense is an AI-native insurance claim processor built on a multi-agent LangGraph pipeline.
-          Each uploaded PDF flows through five specialised agents, combining LLM reasoning, retrieval-augmented generation,
+          Each uploaded PDF flows through five specialised agents, combining LLM reasoning, the policy text itself,
           and deterministic rules to reach an auditable decision in under 60 seconds.
         </p>
       </div>
@@ -134,16 +133,16 @@ export default function HowItWorks() {
 
       {/* RAG explanation */}
       <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-6">
-        <h3 className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">RAG — Retrieval-Augmented Generation</h3>
+        <h3 className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Grounding in the policy</h3>
         <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-3">
-          Policy documents are split into 500-character overlapping chunks and embedded with
-          <code className="mx-1 font-mono text-xs bg-slate-100 dark:bg-slate-700 px-1 py-0.5 rounded">all-MiniLM-L6-v2</code>
-          into ChromaDB. Each chunk is tagged with its policy type (motor, health, home, life).
+          Policy PDFs are read into memory at startup, one text per policy type (motor, health, home).
+          At validation time the claim type picks the policy, and its full text goes into the validation prompt,
+          so the LLM judges coverage against what the policy actually says.
         </p>
         <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-          At validation time, the claim type is used to metadata-filter the collection, then the top-4
-          semantically nearest chunks are retrieved and injected directly into the validation prompt —
-          giving the LLM grounded context about what the policy actually covers, without hallucination.
+          The first version retrieved policy chunks from ChromaDB using sentence embeddings. The sample policies
+          are short enough to pass whole, so the vector database and the 80 MB embedding model were removed to keep
+          the backend small enough for serverless hosting. Retrieval comes back once policies outgrow the prompt.
         </p>
       </div>
 
