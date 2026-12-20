@@ -1,5 +1,5 @@
 """
-Extraction agent: uses Gemini with structured output to parse claim PDF text
+Extraction agent: uses the LLM (Llama 3.3 70B on Groq) with structured output to parse claim PDF text
 into a ClaimExtraction Pydantic model.
 
 Three-tier fallback:
@@ -113,7 +113,7 @@ def extract_claim_data(pdf_text: str) -> ClaimExtraction:
     combined = f"{err1} {err2}"
     if _is_rate_limit(Exception(combined)):
         raise RuntimeError(
-            "Gemini API rate limit exceeded (429). "
+            "Groq API rate limit exceeded (429). "
             "The free tier allows ~15 requests/minute. "
             "Please wait 60 seconds and try again."
         )

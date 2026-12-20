@@ -2,6 +2,8 @@
 
 **AI-native insurance claim processor with human-in-the-loop review**
 
+Live demo: https://claim-sense-ai.vercel.app
+
 Upload a claim PDF — ClaimSense runs it through a 5-agent LangGraph pipeline (Extract → Validate → Fraud → Estimate → Route) and returns a full decision dashboard with confidence scores and a step-by-step audit trail.
 
 ---
@@ -16,10 +18,10 @@ FastAPI (port 8000)
         │
         ▼
   LangGraph Orchestrator
-  ├─ [1] Extractor     — Gemini 2.0 Flash + Pydantic structured output
+  ├─ [1] Extractor     — Llama 3.3 70B on Groq + Pydantic structured output
   ├─ [2] Policy Validator — RAG (ChromaDB + sentence-transformers)
-  ├─ [3] Fraud Checker — Hardcoded rules + Gemini semantic analysis
-  ├─ [4] Payout Estimator — Gemini 2.0 Flash
+  ├─ [3] Fraud Checker — Hardcoded rules + LLM semantic analysis
+  ├─ [4] Payout Estimator — Llama 3.3 70B on Groq
   └─ [5] Router        — Pure logic, confidence-gated
 ```
 
@@ -38,7 +40,7 @@ FastAPI (port 8000)
 | Frontend | React 18, Vite 5, Tailwind CSS 3 |
 | Backend | FastAPI, Uvicorn |
 | Orchestration | LangGraph 0.2 |
-| LLM | Gemini 2.0 Flash (free tier) |
+| LLM | Llama 3.3 70B (`llama-3.3-70b-versatile`) via Groq (free tier) |
 | Embeddings | sentence-transformers/all-MiniLM-L6-v2 |
 | Vector DB | ChromaDB (persistent) |
 | PDF parsing | pypdf |
@@ -51,7 +53,7 @@ FastAPI (port 8000)
 ### Prerequisites
 - Python 3.11+
 - Node.js 20+
-- Free Google AI Studio API key: https://aistudio.google.com
+- Free Groq API key: https://console.groq.com
 
 ### 1. Backend
 
@@ -61,9 +63,9 @@ python3 -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
-# Add your Gemini API key
+# Add your Groq API key
 cp .env.example .env
-# Edit .env and set: GOOGLE_API_KEY=your_key_here
+# Edit .env and set: GROQ_API_KEY=your_key_here
 
 # Generate sample PDFs (run once)
 python scripts/generate_sample_pdfs.py

@@ -1,6 +1,6 @@
 """
 Policy validation agent: retrieves relevant policy chunks from ChromaDB
-and asks Gemini to validate the claim against them.
+and asks the LLM to validate the claim against them.
 """
 import sys
 import time

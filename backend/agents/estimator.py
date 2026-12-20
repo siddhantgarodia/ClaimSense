@@ -1,5 +1,5 @@
 """
-Payout estimator agent: asks Gemini to estimate a reasonable payout range
+Payout estimator agent: asks the LLM (Llama 3.3 70B on Groq) to estimate a reasonable payout range
 based on the claim details and validated policy information.
 """
 import sys
