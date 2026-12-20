@@ -1,5 +1,5 @@
 """
-Policy validation agent: retrieves relevant policy chunks from ChromaDB
+Policy validation agent: loads the policy text for the claim type
 and asks the LLM to validate the claim against them.
 """
 import sys

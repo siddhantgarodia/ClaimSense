@@ -19,7 +19,7 @@ FastAPI (port 8000)
         ▼
   LangGraph Orchestrator
   ├─ [1] Extractor     — Llama 3.3 70B on Groq + Pydantic structured output
-  ├─ [2] Policy Validator — RAG (ChromaDB + sentence-transformers)
+  ├─ [2] Policy Validator — full policy text for the claim type + LLM check
   ├─ [3] Fraud Checker — Hardcoded rules + LLM semantic analysis
   ├─ [4] Payout Estimator — Llama 3.3 70B on Groq
   └─ [5] Router        — Pure logic, confidence-gated
@@ -41,8 +41,7 @@ FastAPI (port 8000)
 | Backend | FastAPI, Uvicorn |
 | Orchestration | LangGraph 0.2 |
 | LLM | Llama 3.3 70B (`llama-3.3-70b-versatile`) via Groq (free tier) |
-| Embeddings | sentence-transformers/all-MiniLM-L6-v2 |
-| Vector DB | ChromaDB (persistent) |
+| Policy store | In-memory text of the policy PDFs (pypdf), loaded at startup |
 | PDF parsing | pypdf |
 | Data validation | Pydantic v2 |
 
@@ -74,9 +73,9 @@ python scripts/generate_sample_pdfs.py
 uvicorn main:app --reload
 ```
 
-The server ingests policy documents into ChromaDB automatically on first startup.
+The server loads the policy PDFs into memory on startup.
 
-> **First run note:** The embedding model (~80 MB) downloads on first use. This takes 1–2 minutes. Subsequent runs use the local cache.
+> **Why no vector database:** the first version retrieved policy chunks from ChromaDB with sentence-transformers embeddings. The sample policies are short enough to pass whole, so the validator now reads the full policy for the claim type, which removes the 80 MB embedding model and keeps the backend small enough for Vercel.
 
 ### 2. Frontend
 
@@ -120,7 +119,7 @@ ClaimSense/
 │   │   └── retriever.py
 │   ├── prompts/             # LLM prompt templates
 │   ├── data/
-│   │   ├── sample_policies/ # 3 policy PDFs (ingested into ChromaDB)
+│   │   ├── sample_policies/ # 3 policy PDFs (loaded into memory at startup)
 │   │   └── sample_claims/   # 3 test claim PDFs
 │   └── scripts/
 │       └── generate_sample_pdfs.py
@@ -141,7 +140,7 @@ ClaimSense/
 
 - **RAGAS** integration for continuous retrieval quality evaluation
 - **OCR** for scanned PDFs (Tesseract / Google Document AI)
-- **pgvector** as a ChromaDB replacement at scale
+- **Retrieval (pgvector or BM25)** once policies are too long to pass whole
 - **Streaming** responses so the frontend shows live agent output
 - **Fine-tuned embeddings** on claim-specific language
 - **Webhook-based policy re-ingestion** when policies are updated
